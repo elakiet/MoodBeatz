@@ -1,0 +1,80 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    background: url("https://th.bing.com/th/id/OIP.V8U-bv22uPzOVdOZDgG0GwHaEp?rs=1&pid=ImgDetMain") no-repeat center center/cover;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    position: relative;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.container {
+    position: relative;
+    margin: 80px auto;
+    width: 50%;
+    padding: 30px;
+    border-radius: 15px;
+    background: linear-gradient(to right, #4117a2, #fa81e0);
+    box-shadow: 0px 4px 10px rgba(240, 232, 232, 0.5);
+    z-index: 2;
+}
+
+h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+    color: #e0ff33;
+}
+
+p {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.video-container img {
+    border-radius: 10px;
+    border: 3px solid #a033ff;
+}
+
+input {
+    display: block;
+    width: 100%;
+    padding: 5px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+    background: #d795d8;
+    color: #060505;
+    font-size: 16px;
+}
+
+input::placeholder {
+    color: #030303;
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: linear-gradient(to right, #a2177f, #fa81e0);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: linear-gradient(to right, #e64a19, #ff5733);
+    transform: scale(1.05);
+}
