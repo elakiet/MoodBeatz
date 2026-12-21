@@ -27,8 +27,8 @@ const crop = { x: 0, y: 0, w: 640, h: 480 };
 
 /* ---------------- model (exported from the original Keras model.h5) ---------------- */
 async function loadModel() {
-  const meta = await (await fetch("model/model.json")).json();
-  const buf = await (await fetch("model/weights.bin")).arrayBuffer();
+  const meta = await (await fetch("model/model.json", { cache: "no-cache" })).json();
+  const buf = await (await fetch("model/weights.bin", { cache: "no-cache" })).arrayBuffer();
   let off = 0;
   const layers = meta.layers.map((l) => {
     const W = new Float32Array(buf, off, l.in * l.out); off += l.in * l.out * 4;
