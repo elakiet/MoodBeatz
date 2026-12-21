@@ -2,11 +2,17 @@
 // Pipeline (same as the original Python app):
 //   mirrored webcam frame -> MediaPipe Holistic -> 1020 landmark features -> 3-layer neural network -> mood
 
+// Add an entry here when you train a new mood (optional: unknown moods still work with defaults)
 const MOODS = {
-  happy: { emoji: "😊", sub: "Bright, upbeat picks coming up", query: "happy" },
-  sad:   { emoji: "😢", sub: "Soft, soulful songs to sit with", query: "sad" },
-  rock:  { emoji: "🤘", sub: "Loud, high-energy tracks",        query: "rock" },
+  happy:     { emoji: "😊", sub: "Bright, upbeat picks coming up", query: "happy" },
+  sad:       { emoji: "😢", sub: "Soft, soulful songs to sit with", query: "sad" },
+  rock:      { emoji: "🤘", sub: "Loud, high-energy tracks",        query: "rock" },
+  angry:     { emoji: "😠", sub: "Intense tracks to let it out",    query: "angry intense" },
+  surprised: { emoji: "😮", sub: "Unexpected picks, just for you",  query: "surprising" },
+  calm:      { emoji: "😌", sub: "Slow, peaceful songs to unwind",  query: "calm relaxing" },
+  neutral:   { emoji: "🙂", sub: "A balanced mix for any moment",  query: "chill" },
 };
+const moodInfo = (label) => MOODS[label] || { emoji: "🎵", sub: `Your ${label} mix is ready`, query: label };
 const LANGS = ["English", "Tamil", "Hindi", "Telugu", "Malayalam", "Spanish", "Korean", "Other"];
 const SMOOTH_FRAMES = 8;      // average predictions over recent frames to avoid flicker
 const MIN_CONFIDENCE = 0.55;  // below this we keep showing the previous stable mood
@@ -17,6 +23,7 @@ const proc = document.createElement("canvas"), pctx = proc.getContext("2d");
 
 let model = null, holistic = null, stream = null, running = false, busy = false;
 let history = [], currentMood = null, lastFace = 0, language = "English";
+const crop = { x: 0, y: 0, w: 640, h: 480 };
 
 /* ---------------- model (exported from the original Keras model.h5) ---------------- */
 async function loadModel() {
@@ -97,7 +104,7 @@ function renderBars(probs) {
   const top = probs ? order.reduce((a, b) => (b[1] > a[1] ? b : a))[0] : null;
   $("bars").innerHTML = order.map(([l, p]) => `
     <li class="bar ${l === top ? "is-top" : ""}">
-      <span class="name">${MOODS[l]?.emoji || ""} ${l}</span>
+      <span class="name">${moodInfo(l).emoji} ${l}</span>
       <span class="track"><span class="fill" style="width:${(p * 100).toFixed(1)}%"></span></span>
       <span class="pct">${Math.round(p * 100)}%</span>
     </li>`).join("");
@@ -107,7 +114,7 @@ function setMood(label) {
   if (label === currentMood) return;
   currentMood = label;
   document.body.dataset.mood = label || "idle";
-  const m = MOODS[label];
+  const m = label ? moodInfo(label) : null;
   $("emoji").textContent = m ? m.emoji : "🎧";
   $("emoji").classList.remove("pop"); void $("emoji").offsetWidth; $("emoji").classList.add("pop");
   $("moodName").textContent = label || "Waiting…";
@@ -118,7 +125,7 @@ function setMood(label) {
 function query() {
   const lang = language === "Other" ? $("otherLang").value.trim() : language;
   const singer = $("singer").value.trim();
-  return [lang, MOODS[currentMood]?.query, "songs", singer].filter(Boolean).join(" ");
+  return [lang, currentMood && moodInfo(currentMood).query, "songs", singer].filter(Boolean).join(" ");
 }
 
 function updatePlay() {
@@ -167,7 +174,12 @@ async function start() {
       holistic.onResults(onResults);
       await holistic.initialize();
     }
-    proc.width = overlay.width = video.videoWidth; proc.height = overlay.height = video.videoHeight;
+    // Crop the frame to 4:3, the same shape as OpenCV's default webcam frame used in training
+    const vw = video.videoWidth, vh = video.videoHeight;
+    crop.h = vh; crop.w = Math.min(vw, Math.round(vh * 4 / 3));
+    if (crop.w === vw) crop.h = Math.min(vh, Math.round(vw * 3 / 4));
+    crop.x = Math.round((vw - crop.w) / 2); crop.y = Math.round((vh - crop.h) / 2);
+    proc.width = overlay.width = crop.w; proc.height = overlay.height = crop.h;
     $("placeholder").hidden = true; $("live").hidden = false; $("stopBtn").hidden = false;
     running = true; lastFace = performance.now();
     setStatus("Looking for your face…", "wait"); renderBars(null); updatePlay();
@@ -188,7 +200,7 @@ async function loop() {
   if (!busy && video.readyState >= 2) {
     busy = true;
     pctx.save(); pctx.translate(proc.width, 0); pctx.scale(-1, 1);  // mirror, like cv2.flip(frm, 1)
-    pctx.drawImage(video, 0, 0, proc.width, proc.height); pctx.restore();
+    pctx.drawImage(video, crop.x, crop.y, crop.w, crop.h, 0, 0, proc.width, proc.height); pctx.restore();
     try { await holistic.send({ image: proc }); } catch (e) { console.error(e); }
     busy = false;
   }
