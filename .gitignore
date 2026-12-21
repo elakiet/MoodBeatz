@@ -2,3 +2,4 @@
 __pycache__/
 training/venv/
 MoodBeatz/
+training/model.h5

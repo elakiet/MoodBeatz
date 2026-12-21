@@ -54,15 +54,17 @@ model = Model(inputs=ip, outputs=op)
 model.compile(optimizer='rmsprop', loss="categorical_crossentropy", metrics=['accuracy'])
 
 print("🚀 Training started... This may take some time.")
-model.fit(X, y, epochs=50)
+model.fit(X, y, epochs=100)
 
 print("✅ Training completed! Saving model...")
-try:
-    model.save("model.h5")
-    np.save("labels.npy", np.array(label))
-    print("✅ Model saved successfully as 'model.h5'")
-    print("✅ Labels saved successfully as 'labels.npy'")
-except Exception as e:
-    print("❌ Error while saving:", e)
-
-print("🎉 Training process completed! You can now run inference.")
+# Save weights as plain NumPy arrays (avoids Keras .h5 saving issues on newer versions)
+weights = {}
+for n, layer in enumerate([l for l in model.layers if l.get_weights()]):
+    kernel, bias = layer.get_weights()
+    weights[f"kernel_{n}"] = kernel
+    weights[f"bias_{n}"] = bias
+np.savez("model_weights.npz", **weights)
+np.save("labels.npy", np.array(label))
+print("✅ Weights saved as 'model_weights.npz'")
+print("✅ Labels saved as 'labels.npy'")
+print("🎉 Done! Now run: python export_model.py")
