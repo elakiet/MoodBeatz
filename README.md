@@ -1,52 +1,56 @@
-MoodBeatz is an intelligent music recommendation system that personalizes song suggestions based on a user’s real-time emotional state. By leveraging facial expression analysis and deep learning techniques, the system detects emotions and recommends music that aligns with the user’s mood, creating a more engaging and personalized listening experience.
+# MoodBeatz · Web
 
-Features
-- Real-time facial emotion detection
-- Deep learning-based emotion classification (CNN)
-- Supports multiple emotions (happy, sad, angry, neutral, etc.)
-- Personalized music recommendations
-- Interactive web interface (Flask / Streamlit)
-- Integration with YouTube API for dynamic song retrieval
-- Fast and responsive system
-  
-How It Works
-  The system captures real-time video input using a webcam.
-  Facial landmarks are detected using MediaPipe.
-  Extracted features are processed and passed into a CNN model built with TensorFlow/Keras.
-  The model classifies the user’s emotional state.
-  Based on the detected emotion and user preferences (language and singer), music is recommended.
-  The system retrieves relevant songs using the YouTube API and displays them through a web interface.
+**Music that matches your mood.** MoodBeatz reads your facial expression and hand gestures in real time, detects your mood, and builds a playlist that fits it.
 
-Tech Stack
-  Frontend: HTML, CSS, JavaScript
-  Backend: Flask / Streamlit
-  Machine Learning: TensorFlow, Keras
-  Computer Vision: MediaPipe, OpenCV
-  API Integration: YouTube Data API
+This web version runs **entirely in the browser**: the camera feed is never uploaded, there is no backend to wake up, and it can be hosted for free on any static host (Vercel, Netlify, GitHub Pages).
 
-Model Details
-  Model Type: Convolutional Neural Network (CNN)
-  Input: Facial landmark features (468 key points)
-  Output: Emotion classification
-  Training: Custom dataset created using MediaPipe
-  Epochs: 50
-  Performance: High accuracy in real-time emotion prediction
+## Features
+- **Bold, mood-reactive design**: the whole page (background, type and accents) switches to a high-contrast palette for each mood
+- **3D animated hero**: a floating stack of mood cards that rotates in 3D, follows your mouse, and brings your detected mood to the front
+- **Moving typographic background** and 3D scroll-in transitions
+- **Real-time mood detection** (happy, sad, rock 🤘) from the webcam, with a live confidence breakdown
+- **Mood-adaptive interface**: colors, glow and background shift with your detected mood
+- **Personalized playlist**: choose a language and a favourite artist, then open the playlist on YouTube or Spotify
+- **Private by design**: all processing happens on your device
+- **Smooth, stable predictions**: results are averaged over recent frames to avoid flicker
+- Responsive layout for desktop and mobile, keyboard accessible, reduced-motion support
 
-Dataset
-A custom dataset was created by capturing facial expressions using MediaPipe. Facial landmarks were extracted and labeled with corresponding emotions. This dataset was used to train the deep learning model for accurate emotion classification.
+## How it works
+1. The webcam frame is mirrored (same as `cv2.flip` in the original Python app).
+2. **MediaPipe Holistic** finds 468 face landmarks and 21 landmarks per hand.
+3. Landmarks are turned into the same **1,020 features** used in training (face points relative to the nose point, hand points relative to the index fingertip).
+4. A **3-layer neural network** (1020 → 512 → 256 → 3), trained in TensorFlow/Keras, classifies the mood. Its weights were exported from `model.h5` and run in plain JavaScript.
+5. Mood + language + artist become a YouTube or Spotify search.
 
-Future Enhancements
-- Develop a mobile application version
-- In-app music player (no external redirection)
-- Integration with Spotify or other music streaming platforms
-- Multimodal emotion detection (voice + facial expressions)
-- Adaptive learning based on user feedback
-- Cloud deployment for scalability
-- Applications
-    Personalized music streaming
-    Mood-based entertainment systems
-    Mental wellness and stress management
-    Human-computer interaction systems
+## Tech stack
+HTML, CSS, JavaScript (no framework, no build step) · MediaPipe Holistic (WebAssembly) · model trained with TensorFlow/Keras · original prototype in Python, Flask and OpenCV
 
-Conclusion
-MoodBeatz demonstrates how affective computing and machine learning can be combined to enhance music recommendation systems. By incorporating real-time emotion detection, the system provides a more intuitive, adaptive, and personalized user experience compared to traditional recommendation approaches.
+## Run locally
+```bash
+cd web
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+(Camera access requires `localhost` or `https`.)
+
+## Deploy
+```bash
+cd web
+npx vercel --prod
+```
+
+## Project structure
+```
+web/
+├── index.html        # layout
+├── styles.css        # design system and mood themes
+├── app.js            # camera, MediaPipe, features, model, UI
+├── fx.js             # 3D card carousel, parallax, scroll reveals
+├── model/            # model.json + weights.bin (exported from model.h5)
+└── mediapipe/        # self-hosted MediaPipe Holistic runtime
+```
+
+## Recognition
+Presented at **ICSTEM 2025** · **2nd place, Computer Science**, UNLV Graduate Symposium 2026
+
+Built by **Elakiya Rajendran Sathiyamoorthi**

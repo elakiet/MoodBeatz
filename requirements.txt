@@ -1,6 +1,0 @@
-flask
-numpy
-opencv-python
-mediapipe
-tensorflow
-keras

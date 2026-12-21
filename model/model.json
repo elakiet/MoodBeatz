@@ -1,0 +1,1 @@
+{"labels": ["happy", "sad", "rock"], "layers": [{"in": 1020, "out": 512, "act": "relu"}, {"in": 512, "out": 256, "act": "relu"}, {"in": 256, "out": 3, "act": "softmax"}]}
