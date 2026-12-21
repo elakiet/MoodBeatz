@@ -1,8 +1,8 @@
-/* ---------- mood themes: bold, high-contrast pairs ---------- */
+/* mood themes */
 :root{
-  --bg:#e4a6ea;      /* lilac */
-  --ink:#2a0a3a;     /* deep plum */
-  --a1:#ff5a1f;      /* electric orange */
+  --bg:#e4a6ea;
+  --ink:#2a0a3a;
+  --a1:#ff5a1f;
   --a2:#ff2e93;
   --card:#f3cdf6; --soft:rgba(42,10,58,.08); --line:rgba(42,10,58,.18);
   --muted:rgba(42,10,58,.68);
@@ -20,7 +20,7 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 32px;position:relative;z-index:2}
 .giant,.big,.logo,.moodname,.n,.card b{font-family:Anton,"Arial Narrow",Impact,sans-serif;font-weight:400;letter-spacing:.005em}
 
-/* ---------- moving background ---------- */
+/* moving background */
 .marquee{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;overflow:hidden}
 .row{display:flex;white-space:nowrap;font:400 clamp(90px,13vw,190px)/1 Anton,Impact,sans-serif;color:transparent;-webkit-text-stroke:1.5px var(--line);opacity:.9;transition:-webkit-text-stroke-color .9s}
 .row span{padding-right:.3em}
@@ -31,7 +31,7 @@ a{color:inherit}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 body[data-mood="rock"] .grain{mix-blend-mode:screen;opacity:.08}
 
-/* ---------- header ---------- */
+/* header */
 .top{display:flex;align-items:center;justify-content:space-between;height:84px}
 .logo{display:flex;align-items:center;gap:12px;font-size:24px;text-decoration:none;letter-spacing:.04em}
 .disc{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,var(--a1) 0 18%,var(--ink) 19% 30%,var(--a1) 31% 34%,var(--ink) 35% 100%);animation:spin 4s linear infinite}
@@ -41,7 +41,7 @@ body[data-mood="rock"] .grain{mix-blend-mode:screen;opacity:.08}
 .top nav a::after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:2px;background:var(--ink);transition:right .35s var(--ease)}
 .top nav a:hover::after{right:0}
 
-/* ---------- hero ---------- */
+/* hero */
 .hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;min-height:calc(100vh - 84px);padding-bottom:40px}
 .kicker{font-size:13px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;line-height:1.7}
 .rule{display:block;width:44px;height:3px;background:var(--ink);margin:18px 0 22px}
@@ -80,11 +80,11 @@ body[data-mood="rock"] .grain{mix-blend-mode:screen;opacity:.08}
 .vinyl::before{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 3px,rgba(255,255,255,.05) 3px 4px)}
 .vinyl span{position:absolute;inset:47%;border-radius:50%;background:var(--bg)}
 
-/* ---------- section heads ---------- */
+/* section heads */
 .section-head{margin:40px 0 34px}
 .big{font-size:clamp(58px,8vw,118px);line-height:.9;margin-top:12px}
 
-/* ---------- app ---------- */
+/* app */
 .app{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
 .panel{background:var(--card);border:2px solid var(--ink);border-radius:26px;transition:background-color .9s var(--ease),border-color .9s;box-shadow:8px 8px 0 var(--ink)}
 .side{display:grid;gap:24px}
@@ -153,7 +153,7 @@ legend,.fieldlabel{font-size:13px;font-weight:600;color:var(--muted);margin-bott
 .alt{text-align:center;font-size:13px;color:var(--muted);margin-top:14px}
 .alt a{color:var(--ink);font-weight:700}
 
-/* ---------- how ---------- */
+/* how */
 .how{margin:120px 0 40px}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .steps li{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:24px;box-shadow:6px 6px 0 var(--ink);transition:background-color .9s,transform .3s var(--ease)}
@@ -165,7 +165,7 @@ legend,.fieldlabel{font-size:13px;font-weight:600;color:var(--muted);margin-bott
 
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:28px;padding-bottom:44px;border-top:2px solid var(--ink);font-size:12.5px;font-weight:600;margin-top:40px}
 
-/* ---------- scroll reveal (3D) ---------- */
+/* scroll reveal */
 .reveal{opacity:0;transform:perspective(1000px) translateY(50px) rotateX(18deg);transition:opacity .9s var(--ease),transform .9s var(--ease),background-color .9s,box-shadow .3s}
 .reveal.in{opacity:1;transform:none}
 .steps li.reveal.in:hover{transform:translate(-3px,-3px) rotate(-1deg)}

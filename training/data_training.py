@@ -57,7 +57,7 @@ print("🚀 Training started... This may take some time.")
 model.fit(X, y, epochs=100)
 
 print("✅ Training completed! Saving model...")
-# Save weights as plain NumPy arrays (avoids Keras .h5 saving issues on newer versions)
+# saving to .h5 breaks on newer keras, so save raw weights instead
 weights = {}
 for n, layer in enumerate([l for l in model.layers if l.get_weights()]):
     kernel, bias = layer.get_weights()

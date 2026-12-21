@@ -1,8 +1,5 @@
-// MoodBeatz web: emotion detection runs fully in the browser.
-// Pipeline (same as the original Python app):
-//   mirrored webcam frame -> MediaPipe Holistic -> 1020 landmark features -> 3-layer neural network -> mood
+// webcam -> MediaPipe Holistic -> 1020 landmark features -> dense net -> mood
 
-// Add an entry here when you train a new mood (optional: unknown moods still work with defaults)
 const MOODS = {
   happy:     { emoji: "😊", sub: "Bright, upbeat picks coming up", query: "happy" },
   sad:       { emoji: "😢", sub: "Soft, soulful songs to sit with", query: "sad" },
@@ -14,8 +11,8 @@ const MOODS = {
 };
 const moodInfo = (label) => MOODS[label] || { emoji: "🎵", sub: `Your ${label} mix is ready`, query: label };
 const LANGS = ["English", "Tamil", "Hindi", "Telugu", "Malayalam", "Spanish", "Korean", "Other"];
-const SMOOTH_FRAMES = 8;      // average predictions over recent frames to avoid flicker
-const MIN_CONFIDENCE = 0.55;  // below this we keep showing the previous stable mood
+const SMOOTH_FRAMES = 8;      // avg over last N frames so the mood doesn't flicker
+const MIN_CONFIDENCE = 0.55;
 
 const $ = (id) => document.getElementById(id);
 const video = $("video"), overlay = $("overlay"), octx = overlay.getContext("2d");
@@ -25,7 +22,7 @@ let model = null, holistic = null, stream = null, running = false, busy = false;
 let history = [], currentMood = null, lastFace = 0, language = "English";
 const crop = { x: 0, y: 0, w: 640, h: 480 };
 
-/* ---------------- model (exported from the original Keras model.h5) ---------------- */
+// weights exported from the Keras model (see training/export_model.py)
 async function loadModel() {
   const meta = await (await fetch("model/model.json", { cache: "no-cache" })).json();
   const buf = await (await fetch("model/weights.bin", { cache: "no-cache" })).arrayBuffer();
@@ -49,7 +46,7 @@ function predict(x) {
       for (let j = 0; j < L.out; j++) out[j] += v * L.W[row + j];
     }
     if (L.act === "relu") for (let j = 0; j < L.out; j++) out[j] = out[j] > 0 ? out[j] : 0;
-    else { // softmax
+    else {
       const m = Math.max(...out); let s = 0;
       for (let j = 0; j < L.out; j++) { out[j] = Math.exp(out[j] - m); s += out[j]; }
       for (let j = 0; j < L.out; j++) out[j] /= s;
@@ -59,7 +56,7 @@ function predict(x) {
   return Array.from(h);
 }
 
-/* Same feature layout as data_collection.py: face points relative to point 1, hands relative to point 8 */
+// must match data_collection.py: face pts relative to nose (1), hand pts relative to index tip (8)
 function features(res) {
   const f = [], face = res.faceLandmarks;
   for (let i = 0; i < 468; i++) { f.push(face[i].x - face[1].x, face[i].y - face[1].y); }
@@ -70,7 +67,6 @@ function features(res) {
   return f;
 }
 
-/* ---------------- drawing ---------------- */
 const HAND = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
 function accent() { return getComputedStyle(document.body).getPropertyValue("--a1").trim() || "#ff7a59"; }
 
@@ -96,7 +92,6 @@ function draw(res) {
   }
 }
 
-/* ---------------- UI ---------------- */
 function setStatus(text, kind) { const s = $("status"); s.textContent = text; s.className = "status " + (kind || ""); }
 
 function renderBars(probs) {
@@ -156,7 +151,6 @@ function showPlaceholder(title, text, btn) {
   $("startBtn").textContent = btn || "Start camera"; $("startBtn").disabled = false;
 }
 
-/* ---------------- camera + loop ---------------- */
 async function start() {
   $("startBtn").disabled = true;
   try {
@@ -174,7 +168,7 @@ async function start() {
       holistic.onResults(onResults);
       await holistic.initialize();
     }
-    // Crop the frame to 4:3, the same shape as OpenCV's default webcam frame used in training
+    // training data came from OpenCV's 4:3 frames, so crop wide cameras to 4:3
     const vw = video.videoWidth, vh = video.videoHeight;
     crop.h = vh; crop.w = Math.min(vw, Math.round(vh * 4 / 3));
     if (crop.w === vw) crop.h = Math.min(vh, Math.round(vw * 3 / 4));
@@ -199,7 +193,7 @@ async function loop() {
   if (!running) return;
   if (!busy && video.readyState >= 2) {
     busy = true;
-    pctx.save(); pctx.translate(proc.width, 0); pctx.scale(-1, 1);  // mirror, like cv2.flip(frm, 1)
+    pctx.save(); pctx.translate(proc.width, 0); pctx.scale(-1, 1);  // same as cv2.flip(frm, 1)
     pctx.drawImage(video, crop.x, crop.y, crop.w, crop.h, 0, 0, proc.width, proc.height); pctx.restore();
     try { await holistic.send({ image: proc }); } catch (e) { console.error(e); }
     busy = false;
@@ -235,7 +229,6 @@ function stop(reset = true) {
   updatePlay();
 }
 
-/* ---------------- wire up ---------------- */
 $("startBtn").addEventListener("click", start);
 $("stopBtn").addEventListener("click", () => stop());
 $("prefs").addEventListener("submit", (e) => {

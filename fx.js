@@ -1,4 +1,3 @@
-// Visual effects: 3D card carousel that follows your mood, mouse parallax, scroll reveals.
 (function () {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cards = [...document.querySelectorAll(".card")];
@@ -8,9 +7,9 @@
   const slots = () => {
     const s = small() ? 0.62 : 1;
     return [
-      `translate3d(0px, 0px, 60px) rotateY(-8deg) rotateZ(-2deg)`,                         // front
-      `translate3d(${-160 * s}px, ${24 * s}px, -140px) rotateY(30deg) rotateZ(-8deg)`,       // back left
-      `translate3d(${150 * s}px, ${40 * s}px, -200px) rotateY(-30deg) rotateZ(8deg)`,        // back right
+      `translate3d(0px, 0px, 60px) rotateY(-8deg) rotateZ(-2deg)`,
+      `translate3d(${-160 * s}px, ${24 * s}px, -140px) rotateY(30deg) rotateZ(-8deg)`,
+      `translate3d(${150 * s}px, ${40 * s}px, -200px) rotateY(-30deg) rotateZ(8deg)`,
     ];
   };
 
@@ -29,14 +28,13 @@
     if (on && !reduce) timer = setInterval(() => { front = (front + 1) % cards.length; layout(); }, 2800);
   }
 
-  // When the app detects a mood, bring that mood's card to the front
+  // bring the detected mood's card to the front
   new MutationObserver(() => {
     const m = document.body.dataset.mood;
     const i = cards.findIndex((c) => c.dataset.m === m);
     if (i >= 0) { front = i; layout(); autoplay(false); } else autoplay(true);
   }).observe(document.body, { attributes: true, attributeFilter: ["data-mood"] });
 
-  // Mouse parallax on the card stack
   if (!reduce && matchMedia("(hover: hover)").matches) {
     addEventListener("mousemove", (e) => {
       const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
@@ -44,7 +42,6 @@
     });
   }
 
-  // Scroll reveal
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
   }), { threshold: 0.12 });

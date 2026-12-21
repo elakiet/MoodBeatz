@@ -1,12 +1,4 @@
-"""
-Export the trained MoodBeatz model to the website.
-
-Run this from the training folder AFTER data_training.py:
-    python export_model.py          (writes to the website folder one level up)
-
-Reads:  model_weights.npz + labels.npy  (created by data_training.py)
-Writes: ../model/model.json + ../model/weights.bin
-"""
+# converts model_weights.npz + labels.npy into ../model for the website
 import json
 import os
 import sys
